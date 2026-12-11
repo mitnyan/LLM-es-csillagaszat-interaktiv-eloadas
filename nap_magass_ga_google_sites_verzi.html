@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nap magassága vizualizáció</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel a JSX kód böngészőn belüli fordításához -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Three.js a 3D megjelenítéshez -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        body { margin: 0; padding: 0; background-color: #f5f5f5; }
+        /* Háttér elrejtése ThreeJS hiba elkerülésére */
+        canvas { outline: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Beépített SVG Ikonok (mivel a lucide-react külső modulként nem megy a Google Sites-on)
+        const SvgIcon = ({ children, size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+        const Compass = ({ size, className }) => <SvgIcon size={size} className={className}><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></SvgIcon>;
+        const Settings2 = ({ size, className }) => <SvgIcon size={size} className={className}><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></SvgIcon>;
+        const Sun = ({ size, className }) => <SvgIcon size={size} className={className}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></SvgIcon>;
+        const MapPin = ({ size, className }) => <SvgIcon size={size} className={className}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></SvgIcon>;
+        const Calendar = ({ size, className }) => <SvgIcon size={size} className={className}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></SvgIcon>;
+        const Eye = ({ size, className }) => <SvgIcon size={size} className={className}><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></SvgIcon>;
+        const Info = ({ size, className }) => <SvgIcon size={size} className={className}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></SvgIcon>;
+        const Monitor = ({ size, className }) => <SvgIcon size={size} className={className}><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></SvgIcon>;
+        const Box = ({ size, className }) => <SvgIcon size={size} className={className}><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></SvgIcon>;
+
+
+        // Konstansok
+        const TROPIC_LAT = 23.45;
+        const POLAR_CIRCLE_LAT = 66.55;
+        const POLE_LAT = 90;
+
+        const getEclipticAngle = (dayOfYear) => {
+            const d = dayOfYear;
+            let angle = 0;
+            if (d >= 80 && d < 172) angle = ((d - 80) / 92) * 90;
+            else if (d >= 172 && d < 265) angle = 90 + ((d - 172) / 93) * 90;
+            else if (d >= 265 && d < 355) angle = 180 + ((d - 265) / 90) * 90;
+            else {
+                if (d >= 355) angle = 270 + ((d - 355) / 90) * 90;
+                else angle = 270 + ((d + 10) / 90) * 90;
+            }
+            return angle * (Math.PI / 180);
+        };
+
+        const getDeclinationByDay = (dayOfYear) => {
+            const rad = getEclipticAngle(dayOfYear);
+            return TROPIC_LAT * Math.sin(rad);
+        };
+
+        const MONTHS = [
+            { name: 'Január', days: 31 }, { name: 'Február', days: 28 }, { name: 'Március', days: 31 },
+            { name: 'Április', days: 30 }, { name: 'Május', days: 31 }, { name: 'Június', days: 30 },
+            { name: 'Július', days: 31 }, { name: 'Augusztus', days: 31 }, { name: 'Szeptember', days: 30 },
+            { name: 'Október', days: 31 }, { name: 'November', days: 30 }, { name: 'December', days: 31 },
+        ];
+
+        const dayOfYearToDate = (dayOfYear) => {
+            let day = Math.max(1, Math.min(365, Math.round(dayOfYear)));
+            for (let m = 0; m < MONTHS.length; m++) {
+                if (day <= MONTHS[m].days) return { month: MONTHS[m].name, day: day, monthIndex: m };
+                day -= MONTHS[m].days;
+            }
+            return { month: 'December', day: 31, monthIndex: 11 };
+        };
+
+        const dateToDayOfYear = (monthIndex, day) => {
+            let d = day;
+            for (let i = 0; i < monthIndex; i++) d += MONTHS[i].days;
+            return Math.max(1, Math.min(365, d));
+        };
+
+        const PRESETS = [
+            { id: 'a', label: 'a) Északi-sark, téli napforduló', lat: POLE_LAT, day: dateToDayOfYear(11, 21) },
+            { id: 'b', label: 'b) Északi sarkkör, téli napforduló', lat: POLAR_CIRCLE_LAT, day: dateToDayOfYear(11, 21) },
+            { id: 'c', label: 'c) Ráktérítő, nyári napforduló', lat: TROPIC_LAT, day: dateToDayOfYear(5, 21) },
+            { id: 'd', label: 'd) Egyenlítő, tavaszi napéjegyenlőség', lat: 0, day: dateToDayOfYear(2, 21) },
+            { id: 'e', label: 'e) Egyenlítő, őszi napéjegyenlőség', lat: 0, day: dateToDayOfYear(8, 22) },
+            { id: 'f', label: 'f) Baktérítő, téli napforduló', lat: -TROPIC_LAT, day: dateToDayOfYear(11, 21) },
+            { id: 'g', label: 'g) Déli sarkkör, nyári napforduló', lat: -POLAR_CIRCLE_LAT, day: dateToDayOfYear(5, 21) },
+            { id: 'h', label: 'h) Déli-sark, nyári napforduló', lat: -POLE_LAT, day: dateToDayOfYear(5, 21) },
+            { id: 'hu', label: '🇭🇺 Magyarország (nyáron)', lat: 47, day: dateToDayOfYear(5, 21) },
+            { id: 'hw', label: '🇭🇺 Magyarország (télen)', lat: 47, day: dateToDayOfYear(11, 21) },
+        ];
+
+        const formatAngle = (decimalDeg) => {
+            const absDeg = Math.abs(decimalDeg);
+            let degrees = Math.floor(absDeg);
+            let minutes = Math.round((absDeg - degrees) * 60);
+            if (minutes === 60) { degrees += 1; minutes = 0; }
+            let sign = decimalDeg < -0.01 ? '-' : '';
+            if (degrees === 0 && minutes === 0) sign = '';
+            return `${sign}${degrees}°${minutes.toString().padStart(2, '0')}'`;
+        };
+
+        const getSkyGradient = (elevation) => {
+            if (elevation > 10) return { top: '#4facfe', bottom: '#00f2fe', text: 'text-blue-900', isNight: false };
+            else if (elevation >= -5 && elevation <= 10) return { top: '#fa709a', bottom: '#fee140', text: 'text-orange-900', isNight: false };
+            else return { top: '#0f2027', bottom: '#203a43', text: 'text-blue-100', isNight: true };
+        };
+
+        // 3D Komponens
+        const ThreeDScene = ({ latitude, dayOfYear, showHorizontal, showEquatorial, elevationStr, declinationStr }) => {
+            const mountRef = useRef(null);
+            const hLabelRef = useRef(null);
+            const eqLabelRef = useRef(null);
+
+            useEffect(() => {
+                const scene = new window.THREE.Scene();
+                const camera = new window.THREE.PerspectiveCamera(45, mountRef.current.clientWidth / mountRef.current.clientHeight, 0.1, 1000);
+                const renderer = new window.THREE.WebGLRenderer({ antialias: true, alpha: true });
+                renderer.setSize(mountRef.current.clientWidth, mountRef.current.clientHeight);
+                renderer.setPixelRatio(window.devicePixelRatio);
+                mountRef.current.appendChild(renderer.domElement);
+
+                const ambientLight = new window.THREE.AmbientLight(0xffffff, 0.6);
+                scene.add(ambientLight);
+                
+                const earthRadius = 5;
+                const earthGroup = new window.THREE.Group();
+                const earthGeo = new window.THREE.SphereGeometry(earthRadius, 32, 32);
+                const earthMat = new window.THREE.MeshStandardMaterial({ 
+                    color: 0x1a5276, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+                });
+                const earth = new window.THREE.Mesh(earthGeo, earthMat);
+                earthGroup.add(earth);
+
+                const wireframe = new window.THREE.LineSegments(
+                    new window.THREE.WireframeGeometry(earthGeo), 
+                    new window.THREE.LineBasicMaterial({ color: 0x5dade2, transparent: true, opacity: 0.3 })
+                );
+                earthGroup.add(wireframe);
+
+                const addLatitudeCircle = (lat, color) => {
+                    const phi = lat * Math.PI / 180;
+                    const r = earthRadius * Math.cos(phi);
+                    const y = earthRadius * Math.sin(phi);
+                    const pts = [];
+                    for(let i=0; i<=64; i++) {
+                        const a = (i/64) * Math.PI * 2;
+                        pts.push(new window.THREE.Vector3(Math.cos(a)*r*1.005, y*1.005, Math.sin(a)*r*1.005));
+                    }
+                    const line = new window.THREE.Line(new window.THREE.BufferGeometry().setFromPoints(pts), new window.THREE.LineDashedMaterial({ color: color, transparent: true, opacity: 0.8, dashSize: 0.2, gapSize: 0.2 }));
+                    line.computeLineDistances();
+                    return line;
+                };
+
+                earthGroup.add(addLatitudeCircle(TROPIC_LAT, 0xff5555)); 
+                earthGroup.add(addLatitudeCircle(-TROPIC_LAT, 0x5555ff)); 
+                earthGroup.add(addLatitudeCircle(POLAR_CIRCLE_LAT, 0xffffff)); 
+                earthGroup.add(addLatitudeCircle(-POLAR_CIRCLE_LAT, 0xffffff)); 
+
+                const equatorPoints = [];
+                for(let i=0; i<=64; i++) equatorPoints.push(new window.THREE.Vector3(Math.cos((i/64) * Math.PI * 2)*5.05, 0, Math.sin((i/64) * Math.PI * 2)*5.05));
+                earthGroup.add(new window.THREE.Line(new window.THREE.BufferGeometry().setFromPoints(equatorPoints), new window.THREE.LineBasicMaterial({ color: 0x00ffff, linewidth: 2 })));
+                
+                earthGroup.add(new window.THREE.Line(new window.THREE.BufferGeometry().setFromPoints([new window.THREE.Vector3(0, -7, 0), new window.THREE.Vector3(0, 7, 0)]), new window.THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })));
+                scene.add(earthGroup);
+
+                const eclipticRadius = 15;
+                const eps = 23.45 * Math.PI / 180;
+                const eclipticPointsArr = [];
+                for(let i=0; i<=128; i++) {
+                    const a = (i/128) * Math.PI * 2;
+                    eclipticPointsArr.push(new window.THREE.Vector3(eclipticRadius * Math.cos(a), eclipticRadius * Math.sin(a) * Math.sin(eps), eclipticRadius * Math.sin(a) * Math.cos(eps)));
+                }
+                scene.add(new window.THREE.Line(new window.THREE.BufferGeometry().setFromPoints(eclipticPointsArr), new window.THREE.LineBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.6 })));
+
+                const seasonPoints = new window.THREE.Group();
+                const createSeasonPoint = (angleRad, color) => {
+                    const mesh = new window.THREE.Mesh(new window.THREE.SphereGeometry(0.4, 16, 16), new window.THREE.MeshBasicMaterial({ color }));
+                    mesh.position.set(eclipticRadius * Math.cos(angleRad), eclipticRadius * Math.sin(angleRad) * Math.sin(eps), eclipticRadius * Math.sin(angleRad) * Math.cos(eps));
+                    return mesh;
+                };
+                seasonPoints.add(createSeasonPoint(0, 0x00ff00));
+                seasonPoints.add(createSeasonPoint(Math.PI / 2, 0xff0000));
+                seasonPoints.add(createSeasonPoint(Math.PI, 0xffaa00));
+                seasonPoints.add(createSeasonPoint(3 * Math.PI / 2, 0x00aaff));
+                scene.add(seasonPoints);
+
+                const sunMesh = new window.THREE.Mesh(new window.THREE.SphereGeometry(1.5, 32, 32), new window.THREE.MeshBasicMaterial({ color: 0xffd700 }));
+                scene.add(sunMesh);
+                const sunLight = new window.THREE.PointLight(0xffffff, 1.5, 2000);
+                scene.add(sunLight);
+
+                const observerMesh = new window.THREE.Mesh(new window.THREE.ConeGeometry(0.3, 1, 8), new window.THREE.MeshBasicMaterial({ color: 0xff3333 }));
+                observerMesh.geometry.translate(0, 0.5, 0); 
+                scene.add(observerMesh);
+
+                const horizonGeo = new window.THREE.CircleGeometry(3.5, 32);
+                horizonGeo.rotateX(-Math.PI / 2);
+                const horizonMesh = new window.THREE.Mesh(horizonGeo, new window.THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, side: window.THREE.DoubleSide }));
+                scene.add(horizonMesh);
+
+                const sunLineMesh = new window.THREE.Line(new window.THREE.BufferGeometry(), new window.THREE.LineBasicMaterial({ color: 0xffea00, transparent: true, opacity: 0.8, linewidth: 2 }));
+                scene.add(sunLineMesh);
+
+                const hSysGroup = new window.THREE.Group(); scene.add(hSysGroup);
+                const zenithLine = new window.THREE.Line(new window.THREE.BufferGeometry(), new window.THREE.LineDashedMaterial({ color: 0x00ffff, transparent: true, opacity: 0.6, dashSize: 0.5, gapSize: 0.5 }));
+                hSysGroup.add(zenithLine);
+                const nsLine = new window.THREE.Line(new window.THREE.BufferGeometry(), new window.THREE.LineBasicMaterial({ color: 0x00ffff, transparent: true, opacity: 0.6 }));
+                hSysGroup.add(nsLine);
+                const hArcMesh = new window.THREE.Line(new window.THREE.BufferGeometry(), new window.THREE.LineBasicMaterial({ color: 0x00ffff, linewidth: 3 }));
+                hSysGroup.add(hArcMesh);
+
+                const eqSysGroup = new window.THREE.Group(); scene.add(eqSysGroup);
+                const celestialAxis = new window.THREE.Line(new window.THREE.BufferGeometry(), new window.THREE.LineDashedMaterial({ color: 0xff66ff, transparent: true, opacity: 0.6, dashSize: 0.5, gapSize: 0.5 }));
+                eqSysGroup.add(celestialAxis);
+                const celestialEquator = new window.THREE.Line(new window.THREE.BufferGeometry(), new window.THREE.LineBasicMaterial({ color: 0xff66ff, transparent: true, opacity: 0.4 }));
+                eqSysGroup.add(celestialEquator);
+                const eqArcMesh = new window.THREE.Line(new window.THREE.BufferGeometry(), new window.THREE.LineBasicMaterial({ color: 0xff66ff, linewidth: 3 }));
+                eqSysGroup.add(eqArcMesh);
+
+                const hArcMidpoint = new window.THREE.Vector3();
+                const eqArcMidpoint = new window.THREE.Vector3();
+
+                let thetaCam = Math.PI / 4;
+                let phiCam = Math.PI / 3;
+                let camRadius = 15;
+                let isDragging = false;
+                let previousMousePosition = { x: 0, y: 0 };
+                const cameraTarget = new window.THREE.Vector3(0, 0, 0);
+
+                const updateCamera = () => {
+                    phiCam = Math.max(0.01, Math.min(Math.PI - 0.01, phiCam));
+                    camera.position.x = cameraTarget.x + camRadius * Math.sin(phiCam) * Math.sin(thetaCam);
+                    camera.position.y = cameraTarget.y + camRadius * Math.cos(phiCam);
+                    camera.position.z = cameraTarget.z + camRadius * Math.sin(phiCam) * Math.cos(thetaCam);
+                    camera.lookAt(cameraTarget);
+                    renderer.render(scene, camera);
+
+                    if (hLabelRef.current && mountRef.current) {
+                        const pos = hArcMidpoint.clone(); pos.project(camera);
+                        hLabelRef.current.style.left = `${(pos.x * 0.5 + 0.5) * mountRef.current.clientWidth}px`;
+                        hLabelRef.current.style.top = `${(-pos.y * 0.5 + 0.5) * mountRef.current.clientHeight}px`;
+                    }
+                    if (eqLabelRef.current && mountRef.current) {
+                        const pos = eqArcMidpoint.clone(); pos.project(camera);
+                        eqLabelRef.current.style.left = `${(pos.x * 0.5 + 0.5) * mountRef.current.clientWidth}px`;
+                        eqLabelRef.current.style.top = `${(-pos.y * 0.5 + 0.5) * mountRef.current.clientHeight}px`;
+                    }
+                };
+
+                const onMouseDown = () => { isDragging = true; };
+                const onMouseUp = () => { isDragging = false; };
+                const onMouseMove = (e) => {
+                    if (isDragging) {
+                        thetaCam -= (e.clientX - previousMousePosition.x) * 0.01;
+                        phiCam -= (e.clientY - previousMousePosition.y) * 0.01;
+                        updateCamera();
+                    }
+                    previousMousePosition = { x: e.clientX, y: e.clientY };
+                };
+                const onWheel = (e) => {
+                    camRadius = Math.max(4, Math.min(60, camRadius + e.deltaY * 0.05));
+                    updateCamera();
+                };
+
+                const container = mountRef.current;
+                container.addEventListener('mousedown', onMouseDown);
+                window.addEventListener('mouseup', onMouseUp);
+                window.addEventListener('mousemove', onMouseMove);
+                container.addEventListener('wheel', onWheel, { passive: true });
+
+                updateCamera();
+
+                mountRef.current.__three = { 
+                    scene, camera, renderer, updateCamera, cameraTarget, hArcMidpoint, eqArcMidpoint,
+                    dynamicObjects: { sunMesh, sunLight, observerMesh, horizonMesh, sunLineMesh, hSysGroup, zenithLine, nsLine, hArcMesh, eqSysGroup, celestialAxis, celestialEquator, eqArcMesh } 
+                };
+
+                const handleResize = () => {
+                    if(mountRef.current) {
+                        camera.aspect = mountRef.current.clientWidth / mountRef.current.clientHeight;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(mountRef.current.clientWidth, mountRef.current.clientHeight);
+                        updateCamera();
+                    }
+                };
+                window.addEventListener('resize', handleResize);
+
+                return () => {
+                    if (container && renderer.domElement && container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
+                    window.removeEventListener('mouseup', onMouseUp);
+                    window.removeEventListener('mousemove', onMouseMove);
+                    container.removeEventListener('mousedown', onMouseDown);
+                    container.removeEventListener('wheel', onWheel);
+                    window.removeEventListener('resize', handleResize);
+                    renderer.dispose();
+                };
+            }, []);
+
+            useEffect(() => {
+                if (!mountRef.current || !mountRef.current.__three) return;
+                const { updateCamera, cameraTarget, hArcMidpoint, eqArcMidpoint, dynamicObjects } = mountRef.current.__three;
+                const { sunMesh, sunLight, observerMesh, horizonMesh, sunLineMesh, hSysGroup, zenithLine, nsLine, hArcMesh, eqSysGroup, celestialAxis, celestialEquator, eqArcMesh } = dynamicObjects;
+
+                hSysGroup.visible = showHorizontal;
+                eqSysGroup.visible = showEquatorial;
+
+                const R = 5;
+                const D = 250; 
+                const eps = 23.45 * Math.PI / 180;
+                const latRad = latitude * Math.PI / 180;
+                const angleRad = getEclipticAngle(dayOfYear);
+                const sunDirX = Math.cos(angleRad);
+                const sunDirY = Math.sin(angleRad) * Math.sin(eps);
+                const sunDirZ = Math.sin(angleRad) * Math.cos(eps);
+
+                const az = Math.atan2(sunDirZ, sunDirX);
+                const obsX = R * Math.cos(latRad) * Math.cos(az);
+                const obsY = R * Math.sin(latRad);
+                const obsZ = R * Math.cos(latRad) * Math.sin(az);
+                observerMesh.position.set(obsX, obsY, obsZ);
+                cameraTarget.set(obsX, obsY, obsZ);
+
+                const sunX = obsX + D * sunDirX;
+                const sunY = obsY + D * sunDirY;
+                const sunZ = obsZ + D * sunDirZ;
+                sunMesh.position.set(sunX, sunY, sunZ);
+                sunLight.position.set(sunX, sunY, sunZ);
+
+                const zenithDir = new window.THREE.Vector3(obsX, obsY, obsZ).normalize();
+                const up = new window.THREE.Vector3(0, 1, 0);
+                const quaternion = new window.THREE.Quaternion().setFromUnitVectors(up, zenithDir);
+                observerMesh.setRotationFromQuaternion(quaternion);
+
+                horizonMesh.position.set(obsX, obsY, obsZ);
+                horizonMesh.setRotationFromQuaternion(quaternion);
+                horizonMesh.position.add(zenithDir.clone().multiplyScalar(0.01));
+
+                sunLineMesh.geometry.setFromPoints([new window.THREE.Vector3(obsX, obsY, obsZ), new window.THREE.Vector3(sunX, sunY, sunZ)]);
+
+                const obsVec = new window.THREE.Vector3(obsX, obsY, obsZ);
+                const sysRadius = 6;
+                const ncpDir = new window.THREE.Vector3(0, 1, 0);
+                let eastDir = new window.THREE.Vector3().crossVectors(ncpDir, zenithDir).normalize();
+                if (eastDir.lengthSq() < 0.001) eastDir.set(0, 0, 1);
+                const northDir = new window.THREE.Vector3().crossVectors(zenithDir, eastDir).normalize();
+                const southDir = northDir.clone().negate();
+                const eqDir = new window.THREE.Vector3(obsX, 0, obsZ).normalize();
+                if (eqDir.lengthSq() < 0.001) eqDir.set(1, 0, 0);
+
+                const sunDir = new window.THREE.Vector3(sunDirX, sunDirY, sunDirZ).normalize();
+
+                zenithLine.geometry.setFromPoints([zenithDir.clone().multiplyScalar(-sysRadius).add(obsVec), zenithDir.clone().multiplyScalar(sysRadius).add(obsVec)]);
+                zenithLine.computeLineDistances();
+                nsLine.geometry.setFromPoints([southDir.clone().multiplyScalar(sysRadius).add(obsVec), northDir.clone().multiplyScalar(sysRadius).add(obsVec)]);
+
+                const horizDir = (sunDir.dot(southDir) > sunDir.dot(northDir)) ? southDir : northDir;
+                const hArcPts = [];
+                for(let i = 0; i <= 32; i++) hArcPts.push(horizDir.clone().lerp(sunDir, i/32).normalize().multiplyScalar(sysRadius).add(obsVec));
+                hArcMesh.geometry.setFromPoints(hArcPts);
+                hArcMidpoint.copy(horizDir.clone().lerp(sunDir, 0.5).normalize().multiplyScalar(sysRadius).add(obsVec));
+
+                celestialAxis.geometry.setFromPoints([ncpDir.clone().multiplyScalar(-sysRadius).add(obsVec), ncpDir.clone().multiplyScalar(sysRadius).add(obsVec)]);
+                celestialAxis.computeLineDistances();
+
+                const eqPts = [];
+                for(let i = 0; i <= 64; i++) {
+                    const a = (i/64) * Math.PI * 2;
+                    eqPts.push(eastDir.clone().multiplyScalar(Math.cos(a)).add(eqDir.clone().multiplyScalar(Math.sin(a))).multiplyScalar(sysRadius).add(obsVec));
+                }
+                celestialEquator.geometry.setFromPoints(eqPts);
+
+                const eqArcPts = [];
+                for(let i = 0; i <= 32; i++) eqArcPts.push(eqDir.clone().lerp(sunDir, i/32).normalize().multiplyScalar(sysRadius).add(obsVec));
+                eqArcMesh.geometry.setFromPoints(eqArcPts);
+                eqArcMidpoint.copy(eqDir.clone().lerp(sunDir, 0.5).normalize().multiplyScalar(sysRadius).add(obsVec));
+
+                updateCamera();
+            }, [latitude, dayOfYear, showHorizontal, showEquatorial]);
+
+            return (
+                <div className="relative w-full h-full min-h-[500px] cursor-grab active:cursor-grabbing bg-neutral-900 rounded-xl overflow-hidden">
+                    <div ref={mountRef} className="absolute inset-0 z-0" />
+                    
+                    <div ref={hLabelRef} className="absolute text-cyan-300 font-bold text-sm pointer-events-none transform -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] z-10" style={{ display: showHorizontal ? 'block' : 'none' }}>
+                        h = {elevationStr}
+                    </div>
+                    <div ref={eqLabelRef} className="absolute text-fuchsia-300 font-bold text-sm pointer-events-none transform -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] z-10" style={{ display: showEquatorial ? 'block' : 'none' }}>
+                        δ = {declinationStr}
+                    </div>
+
+                    <div className="absolute top-4 left-4 z-20 pointer-events-none opacity-70 bg-black/40 px-3 py-2 rounded-lg text-white/80 text-xs flex flex-col gap-1 backdrop-blur-md">
+                        <span className="flex items-center gap-2"><Settings2 size={12}/> Bal gomb: Forgatás</span>
+                        <span className="flex items-center gap-2"><Sun size={12}/> Görgő: Közelítés</span>
+                    </div>
+
+                    <div className="absolute bottom-4 left-4 z-10 pointer-events-none opacity-90 bg-black/50 p-3 rounded-xl text-white text-xs flex flex-col gap-2 backdrop-blur-md border border-white/10">
+                        <div className="font-bold text-white/90 border-b border-white/20 pb-1 mb-1">Jelmagyarázat</div>
+                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#1a5276] border border-cyan-400/50"></span> Föld & Egyenlítő</div>
+                        <div className="flex items-center gap-2"><span className="w-4 h-0 border-t-2 border-dashed border-[#ff5555]"></span> Ráktérítő</div>
+                        <div className="flex items-center gap-2"><span className="w-4 h-0 border-t-2 border-dashed border-[#5555ff]"></span> Baktérítő</div>
+                        <div className="flex items-center gap-2"><span className="w-4 h-0 border-t-2 border-dashed border-white"></span> Sarkkörök</div>
+                        <div className="flex items-center gap-2"><span className="w-3 h-3 border border-[#ffaa00] rounded-full flex items-center justify-center relative"><span className="w-1.5 h-1.5 bg-[#ffd700] rounded-full absolute"></span></span> Ekliptika & Nap</div>
+                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-sm bg-red-500"></span> Megfigyelő (Delelés)</div>
+                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-white/40 border border-white/60"></span> Horizontsík</div>
+                        {showHorizontal && <div className="flex items-center gap-2 text-cyan-300"><span className="w-3 h-0.5 bg-cyan-400"></span> Horizontális (h)</div>}
+                        {showEquatorial && <div className="flex items-center gap-2 text-fuchsia-300"><span className="w-3 h-0.5 bg-fuchsia-400"></span> Ekvatoriális (δ)</div>}
+                    </div>
+                </div>
+            );
+        };
+
+        // Főalkalmazás
+        function App() {
+            const [latitude, setLatitude] = useState(47); 
+            const [dayOfYear, setDayOfYear] = useState(dateToDayOfYear(5, 21)); 
+            const [showHorizontal, setShowHorizontal] = useState(true);
+            const [showEquatorial, setShowEquatorial] = useState(true);
+            const [viewMode, setViewMode] = useState('3d');
+            
+            const declination = getDeclinationByDay(dayOfYear);
+            const elevation = 90 - Math.abs(latitude - declination);
+            const zenithAngle = latitude - declination;
+            const theta = 90 - zenithAngle;
+            
+            const cx = 300; const cy = 300; const r = 220;
+            const polarToCartesian = (radius, angleDeg) => ({ x: cx + radius * Math.cos(angleDeg * Math.PI / 180), y: cy - radius * Math.sin(angleDeg * Math.PI / 180) });
+            const eqAngle = 90 - latitude; const ncpAngle = 180 - latitude;
+
+            const renderArc = (arcR, startAngle, endAngle, color, label, labelOffset = 20) => {
+                const diff = Math.abs(endAngle - startAngle);
+                if (diff < 0.1) return null; 
+                const start = polarToCartesian(arcR, startAngle);
+                const end = polarToCartesian(arcR, endAngle);
+                const sweep = endAngle > startAngle ? 0 : 1;
+                const largeArc = diff > 180 ? 1 : 0;
+                const labelPos = polarToCartesian(arcR + labelOffset, (startAngle + endAngle) / 2);
+
+                return (
+                    <g>
+                        <path d={`M ${start.x} ${start.y} A ${arcR} ${arcR} 0 ${largeArc} ${sweep} ${end.x} ${end.y}`} fill="none" stroke={color} strokeWidth="3" strokeDasharray="4 2" strokeLinecap="round" />
+                        <text x={labelPos.x} y={labelPos.y} fill={color} fontSize="14" fontWeight="bold" textAnchor="middle" alignmentBaseline="middle">{label}</text>
+                    </g>
+                );
+            };
+
+            const thetaRad = (theta * Math.PI) / 180;
+            const sunX = cx + r * Math.cos(thetaRad); const sunY = cy - r * Math.sin(thetaRad);
+            const skyColors = getSkyGradient(elevation);
+            const currentDate = dayOfYearToDate(dayOfYear);
+
+            return (
+                <div className="min-h-screen bg-neutral-100 text-neutral-800 font-sans p-4 md:p-8">
+                    <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-neutral-200 flex flex-col">
+                        <div className="bg-white border-b border-neutral-200 p-6 flex flex-wrap items-center justify-between gap-4">
+                            <div className="flex items-center gap-4">
+                                <div className="p-3 bg-blue-100 text-blue-600 rounded-xl"><Compass size={28} /></div>
+                                <div><h1 className="text-2xl font-bold text-neutral-900">Nap magassága deleléskor</h1><p className="text-neutral-500 text-sm mt-1">Interaktív 2D & 3D vizualizáció</p></div>
+                            </div>
+                            <div className="flex bg-neutral-100 p-1 rounded-xl border border-neutral-200">
+                                <button onClick={() => setViewMode('2d')} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${viewMode === '2d' ? 'bg-white shadow-sm text-blue-600' : 'text-neutral-500 hover:text-neutral-700'}`}><Monitor size={16}/> 2D</button>
+                                <button onClick={() => setViewMode('3d')} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${viewMode === '3d' ? 'bg-white shadow-sm text-blue-600' : 'text-neutral-500 hover:text-neutral-700'}`}><Box size={16}/> 3D</button>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 flex-1">
+                            <div className="lg:col-span-4 xl:col-span-3 p-6 border-r border-neutral-200 bg-neutral-50 flex flex-col gap-6 overflow-y-auto">
+                                <div className="space-y-6">
+                                    <h2 className="text-lg font-semibold flex items-center gap-2"><Settings2 size={20} className="text-blue-500"/> Paraméterek</h2>
+                                    <div className="space-y-3 bg-white p-4 rounded-xl border border-neutral-200 shadow-sm">
+                                        <div className="flex justify-between items-center"><label className="text-sm font-medium flex items-center gap-2"><MapPin size={16} className="text-red-500"/> Földrajzi szélesség (φ)</label><span className="font-mono bg-neutral-100 px-2 py-1 rounded text-sm font-semibold">{formatAngle(latitude)}</span></div>
+                                        <input type="range" min="-90" max="90" step="0.01" value={latitude} onChange={(e) => setLatitude(parseFloat(e.target.value))} className="w-full accent-red-500 h-2 bg-neutral-200 rounded-lg appearance-none cursor-pointer" />
+                                        <div className="flex justify-between text-xs text-neutral-400 font-medium"><span>Déli-sark</span><span>0°</span><span>Északi-sark</span></div>
+                                    </div>
+                                    <div className="space-y-3 bg-white p-4 rounded-xl border border-neutral-200 shadow-sm relative">
+                                        <div className="flex justify-between items-center"><label className="text-sm font-medium flex items-center gap-2"><Calendar size={16} className="text-orange-500"/> Évszak / Dátum</label><span className="font-mono bg-neutral-100 px-2 py-1 rounded text-sm font-semibold text-orange-600">{currentDate.month} {currentDate.day}.</span></div>
+                                        <input type="range" min="1" max="365" step="1" value={dayOfYear} onChange={(e) => setDayOfYear(parseInt(e.target.value))} className="w-full accent-orange-500 h-2 bg-neutral-200 rounded-lg appearance-none cursor-pointer relative z-10" />
+                                        <div className="flex justify-between text-xs text-neutral-500 font-medium pt-1 border-t border-neutral-100"><span>Jan 1.</span><span className="text-green-600 font-semibold">Tavasz</span><span className="text-red-600 font-semibold">Nyár</span><span>Dec 31.</span></div>
+                                        <div className="text-xs text-neutral-400 mt-1 flex justify-between"><span>Napdeklináció (δ):</span><span className="font-mono font-semibold text-neutral-600">{formatAngle(declination)}</span></div>
+                                    </div>
+                                </div>
+                                <div className="space-y-3">
+                                    <h2 className="text-lg font-semibold flex items-center gap-2"><Eye size={20} className="text-blue-500"/> Megjelenítés</h2>
+                                    <div className="flex flex-col gap-2">
+                                        <label className="flex items-center gap-3 p-2 bg-white rounded-lg border border-neutral-200 cursor-pointer hover:bg-neutral-50"><input type="checkbox" checked={showHorizontal} onChange={e => setShowHorizontal(e.target.checked)} className="w-4 h-4 accent-cyan-600" /><span className="text-sm font-semibold text-cyan-800">Horizontális rsz.</span></label>
+                                        <label className="flex items-center gap-3 p-2 bg-white rounded-lg border border-neutral-200 cursor-pointer hover:bg-neutral-50"><input type="checkbox" checked={showEquatorial} onChange={e => setShowEquatorial(e.target.checked)} className="w-4 h-4 accent-fuchsia-600" /><span className="text-sm font-semibold text-fuchsia-800">Ekvatoriális rsz.</span></label>
+                                    </div>
+                                </div>
+                                <div className="space-y-3 flex-1 pb-4">
+                                    <h2 className="text-lg font-semibold flex items-center gap-2"><Info size={20} className="text-blue-500"/> Esetek</h2>
+                                    <div className="flex flex-col gap-2">
+                                        {PRESETS.map((preset) => (
+                                            <button key={preset.id} onClick={() => { setLatitude(preset.lat); setDayOfYear(preset.day); }} className={`text-left px-3 py-2 rounded-xl border text-sm transition-all duration-200 ${(Math.abs(latitude - preset.lat) < 0.1 && Math.abs(dayOfYear - preset.day) < 2) ? 'bg-blue-50 border-blue-300 text-blue-700 shadow-sm ring-1 ring-blue-500' : 'bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50'}`}>{preset.label}</button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-8 xl:col-span-9 relative flex flex-col p-4 bg-neutral-100 min-h-[500px]">
+                                <div className={`mb-4 p-4 rounded-xl border shadow-sm z-10 flex flex-wrap gap-4 items-center justify-between ${viewMode === '2d' ? 'bg-white/80 backdrop-blur border-white/50' : 'bg-white border-neutral-200'}`}>
+                                    <div>
+                                        <div className="text-sm uppercase tracking-wider font-semibold text-neutral-500 mb-1">Nap magassága (h)</div>
+                                        <div className="flex items-end gap-3">
+                                            <div className="text-3xl md:text-4xl font-black tabular-nums tracking-tight text-neutral-900">{formatAngle(elevation)}</div>
+                                            <div className={`text-sm font-medium pb-1 ${elevation > 0 ? 'text-green-600' : elevation < 0 ? 'text-blue-600' : 'text-orange-600'}`}>{elevation > 0 ? '(Horizont felett)' : elevation < 0 ? '(Horizont alatt)' : '(A horizonton)'}</div>
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-col justify-center text-xs space-y-1 bg-neutral-50 p-2 px-3 rounded-lg border border-neutral-200 min-w-[200px]">
+                                        <div className="flex justify-between items-center"><span className="text-cyan-800 font-semibold">Horizontális (A, h):</span><span className="font-mono font-medium">{theta > 90 ? '180° (É)' : '0° (D)'}, {formatAngle(elevation)}</span></div>
+                                        <div className="flex justify-between items-center"><span className="text-fuchsia-800 font-semibold">Ekvatoriális (t, δ):</span><span className="font-mono font-medium">0h, {formatAngle(declination)}</span></div>
+                                    </div>
+                                </div>
+
+                                <div className="flex-1 w-full h-full relative rounded-xl overflow-hidden shadow-inner bg-neutral-200/50 border border-neutral-200">
+                                {viewMode === '3d' ? (
+                                    <ThreeDScene latitude={latitude} dayOfYear={dayOfYear} showHorizontal={showHorizontal} showEquatorial={showEquatorial} elevationStr={formatAngle(elevation)} declinationStr={formatAngle(declination)} />
+                                ) : (
+                                    <div className="absolute inset-0 flex items-center justify-center transition-colors duration-700" style={{ background: `linear-gradient(to bottom, ${skyColors.top}, ${skyColors.bottom})` }}>
+                                        <svg viewBox="0 0 600 600" className="w-full h-full max-w-lg drop-shadow-xl overflow-visible p-4">
+                                            <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="2" strokeDasharray="4 4" />
+                                            <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2" />
+                                            <rect x="0" y={cy} width="600" height="300" fill="#1f2937" className="opacity-40" />
+                                            <path d={`M 0 ${cy} L 600 ${cy} L 600 600 L 0 600 Z`} fill="url(#groundGradient)" />
+                                            <defs>
+                                                <linearGradient id="groundGradient" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" stopColor="rgba(0,0,0,0)" /><stop offset="100%" stopColor="rgba(0,0,0,0.6)" />
+                                                </linearGradient>
+                                                <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                                                    <stop offset="0%" stopColor="rgba(255, 230, 0, 1)" /><stop offset="50%" stopColor="rgba(255, 200, 0, 0.5)" /><stop offset="100%" stopColor="rgba(255, 200, 0, 0)" />
+                                                </radialGradient>
+                                            </defs>
+                                            {showHorizontal && (
+                                                <g>
+                                                    <line x1={cx} y1={cy - r - 20} x2={cx} y2={cy + r + 20} stroke="#00ffff" strokeWidth="1.5" strokeDasharray="6 4" opacity="0.7"/>
+                                                    <text x={cx} y={cy - r - 30} textAnchor="middle" fill="#00ffff" className="text-sm font-bold font-sans">Zenit (Z)</text>
+                                                    <line x1={cx - r - 40} y1={cy} x2={cx + r + 40} y2={cy} stroke="#00ffff" strokeWidth="2" opacity="0.8" />
+                                                    <text x={cx - r - 45} y={cy + 5} textAnchor="end" fill="#00ffff" className="text-sm font-bold font-sans">Észak (É)</text>
+                                                    <text x={cx + r + 45} y={cy + 5} textAnchor="start" fill="#00ffff" className="text-sm font-bold font-sans">Dél (D)</text>
+                                                    {elevation !== 0 && renderArc(140, theta > 90 ? 180 : 0, theta, "#00ffff", `h = ${formatAngle(elevation)}`, -30)}
+                                                </g>
+                                            )}
+                                            {showEquatorial && (
+                                                <g>
+                                                    <line x1={polarToCartesian(r + 30, ncpAngle - 180).x} y1={polarToCartesian(r + 30, ncpAngle - 180).y} x2={polarToCartesian(r + 30, ncpAngle).x} y2={polarToCartesian(r + 30, ncpAngle).y} stroke="#ff66ff" strokeWidth="1.5" strokeDasharray="6 4" opacity="0.7" />
+                                                    <text x={polarToCartesian(r + 45, ncpAngle).x} y={polarToCartesian(r + 45, ncpAngle).y} textAnchor="middle" fill="#ff66ff" className="text-sm font-bold font-sans">É.é.p.</text>
+                                                    <text x={polarToCartesian(r + 45, ncpAngle - 180).x} y={polarToCartesian(r + 45, ncpAngle - 180).y} textAnchor="middle" fill="#ff66ff" className="text-sm font-bold font-sans">D.é.p.</text>
+                                                    <line x1={polarToCartesian(r + 20, eqAngle + 180).x} y1={polarToCartesian(r + 20, eqAngle + 180).y} x2={polarToCartesian(r + 20, eqAngle).x} y2={polarToCartesian(r + 20, eqAngle).y} stroke="#ff66ff" strokeWidth="2" opacity="0.8" />
+                                                    <text x={polarToCartesian(r + 35, eqAngle).x} y={polarToCartesian(r + 35, eqAngle).y + 5} textAnchor="start" fill="#ff66ff" className="text-sm font-bold font-sans">Egyenlítő</text>
+                                                    {declination !== 0 && renderArc(100, eqAngle, theta, "#ff66ff", `δ = ${formatAngle(declination)}`, -30)}
+                                                </g>
+                                            )}
+                                            <g transform={`translate(${cx}, ${cy})`}>
+                                                <line x1="0" y1="0" x2="0" y2="-30" stroke="white" strokeWidth="4" strokeLinecap="round" />
+                                                <circle cx="0" cy="-38" r="7" fill="white" />
+                                                <line x1="-10" y1="-20" x2="10" y2="-20" stroke="white" strokeWidth="3" strokeLinecap="round" />
+                                                <line x1="0" y1="-5" x2="-8" y2="0" stroke="white" strokeWidth="3" strokeLinecap="round" />
+                                                <line x1="0" y1="-5" x2="8" y2="0" stroke="white" strokeWidth="3" strokeLinecap="round" />
+                                            </g>
+                                            <line x1={cx} y1={cy} x2={sunX} y2={sunY} stroke={elevation > 0 ? "rgba(255,255,0,0.6)" : "rgba(255,255,255,0.2)"} strokeWidth="2" strokeDasharray={elevation < 0 ? "5 5" : "none"} />
+                                            <g transform={`translate(${sunX}, ${sunY})`} className="transition-transform duration-500">
+                                                {elevation > -5 && <circle cx="0" cy="0" r="40" fill="url(#sunGlow)" />}
+                                                <circle cx="0" cy="0" r="14" fill={elevation >= 0 ? "#FFD700" : "transparent"} stroke={elevation >= 0 ? "#FFA500" : "rgba(255,255,255,0.5)"} strokeWidth={elevation >= 0 ? "2" : "2"} strokeDasharray={elevation < 0 ? "4 4" : "none"} />
+                                            </g>
+                                        </svg>
+                                    </div>
+                                )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

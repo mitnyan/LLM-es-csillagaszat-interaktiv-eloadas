@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nagy nyelvi modellek és csillagászati vonatkozású alkalmazásaik | Dr. Mitnyan Tibor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="on-hero">
+
+  <!-- Single-line Top Navigation -->
+  <header class="topbar" id="topbar">
+    <button class="brand-mark" id="brandHome" type="button" aria-label="Vissza a nyitódiára">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" opacity="0.45"></circle>
+        <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-24 12 12)"></ellipse>
+        <circle cx="15.5" cy="10.2" r="2.1" fill="currentColor" stroke="none"></circle>
+        <circle cx="8.8" cy="13.5" r="1.4" fill="#4ea8de" stroke="none"></circle>
+      </svg>
+      <span>LLM és Csillagászat</span>
+    </button>
+
+    <nav class="section-nav" aria-label="Előadás fejezetei">
+      <button type="button" data-section="1" data-jump="1">Alapok</button>
+      <button type="button" data-section="4" data-jump="4">Modellek</button>
+      <button type="button" data-section="5" data-jump="5">Ágensek</button>
+      <button type="button" data-section="7" data-jump="7">Kutatás</button>
+      <button type="button" data-section="14" data-jump="14">Oktatás</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btnOverview" type="button" title="Diák áttekintése (O)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        <span class="btn-label">Áttekintés</span>
+      </button>
+      <button class="icon-btn tabular" id="btnAspect" type="button" title="Képarány váltása (16:9 / 4:3)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="2.5" y="5" width="19" height="14" rx="1.5"></rect>
+        </svg>
+        <span id="aspectLabel">16:9</span>
+      </button>
+      <button class="icon-btn" id="btnTheme" type="button" title="Világos vagy sötét mód">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"></path>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnFullscreen" type="button" title="Teljes képernyő (F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+
+    <!-- ================================================================
+         SLIDE 1: HERO OPENING
+         ================================================================ -->
+    <section class="slide slide--hero is-active" data-title="Címdia">
+      <div class="hero-backdrop">
+        <img src="assets/hero-cosmos.jpg" alt="Kettőscsillag-rendszer és asztrometriai éggömb ívek sötét égbolton">
+        <div class="hero-scrim"></div>
+        <canvas class="hero-canvas" id="heroStarCanvas" aria-hidden="true"></canvas>
+      </div>
+
+      <div class="hero-content">
+        <h1>Nagy nyelvi modellek és csillagászati vonatkozású alkalmazásaik</h1>
+        <div class="hero-meta">
+          <div class="hero-author">Dr. Mitnyan Tibor</div>
+          <div class="hero-affiliation">HUN-REN-SZTE Sztelláris Asztrofizikai Kutatócsoport, 2026.12.11.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 2: MI ÉS MÉLY NEURÁLIS HÁLÓZATOK (Interaktív viz #1)
+         ================================================================ -->
+    <section class="slide" data-title="A mesterséges intelligenciától a nagy nyelvi modellekig">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>A mesterséges intelligenciától a nagy nyelvi modellekig</h2>
+          <p class="slide-sub">Az MI ma is alakuló fogalom: az Európai Parlament meghatározása szerint gépek emberhez hasonló képességei, például érvelés, tanulás, tervezés és kreativitás.</p>
+        </div>
+
+        <div class="split-main">
+          <div class="col-stack">
+            <div class="editorial-block">
+              <h3>Egymásra épülő szintek</h3>
+              <ul class="clean-list">
+                <li><strong>Gépi tanulás (Machine Learning)</strong> <span class="muted">szabályok helyett adatokból tanuló algoritmusok.</span></li>
+                <li><strong>Neurális hálózatok (Neural Networks)</strong> <span class="muted">egymáshoz kapcsolt, súlyozott számítási egységek.</span></li>
+                <li><strong>Mély tanulás (Deep Learning)</strong> <span class="muted">sok rejtett rétegű hálózatok összetett mintázatokra.</span></li>
+                <li><strong>Nagy nyelvi modellek (LLM)</strong> <span class="muted">Transformer-alapú, hatalmas szövegkorpuszon tanított rendszerek.</span></li>
+              </ul>
+            </div>
+
+            <div class="editorial-block">
+              <h3>Mély neurális hálózat alapelemei</h3>
+              <p>A tanulás során a hálózat a <strong>neuronok</strong>, <strong>rétegek</strong>, <strong>súlyok és bias-értékek</strong> segítségével, <strong>mátrixszorzások</strong> és nemlineáris <strong>aktivációs függvények</strong> láncolatán át közelíti a kívánt leképezést.</p>
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <div class="viz-header">
+              <span class="viz-title">Élő neurális háló szimulátor</span>
+            </div>
+
+            <div id="nnNetworkPane">
+              <div class="canvas-frame">
+                <canvas id="nnCanvas" width="640" height="270"></canvas>
+              </div>
+              <div class="inline-controls-grid" style="margin-top: 0.85rem;">
+                <div class="control-row">
+                  <label class="control-label" for="nnDepth">
+                    <span>Fényesség-esés mélysége</span>
+                    <strong id="nnDepthVal">0,75</strong>
+                  </label>
+                  <input type="range" id="nnDepth" min="0" max="1" step="0.01" value="0.75">
+                </div>
+                <div class="control-row">
+                  <label class="control-label" for="nnPeriod">
+                    <span>Periódus szabályossága</span>
+                    <strong id="nnPeriodVal">0,82</strong>
+                  </label>
+                  <input type="range" id="nnPeriod" min="0" max="1" step="0.01" value="0.82">
+                </div>
+              </div>
+              <p class="small-note" id="nnSummary" style="margin-top: 0.65rem;"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 3: HOGYAN MŰKÖDIK EGY LLM? (Interaktív viz #2: Tokenizáció + Temperature)
+         ================================================================ -->
+    <section class="slide" data-title="Hogyan működik egy nagy nyelvi modell?">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Hogyan működik egy nagy nyelvi modell?</h2>
+          <p class="slide-sub">Az LLM a szöveget numerikus tokenekre bontja, önfigyelemmel (self-attention) értelmezi az összefüggéseket, majd lépésről lépésre megjósolja a következő tokent.</p>
+        </div>
+
+        <div class="split-main">
+          <div class="col-stack">
+            <div class="editorial-block">
+              <h3>Architektúra és méret</h3>
+              <p>Több száz vagy akár ezermilliárd paraméteres mély <strong>Transformer</strong> hálózatok.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Tokenizáció és korpusz</h3>
+              <p>A bemeneti szöveg szavakra vagy szórészletekre (<strong>tokenekre</strong>) bomlik, mindegyikhez egész <strong>token ID</strong> tartozik. A modell hatalmas szöveg- és kódkorpuszon tanulja meg a nyelvi és logikai mintázatokat.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Gondolkodó (reasoning) modellek</h3>
+              <p>A 2025 és 2026-os generáció kulcsújítása a <strong>tesztidejű számítás</strong>: a modell a válasz előtt belső gondolatmenetet épít, ellenőrzi a lépéseit, ami ugrásszerű javulást hozott a kimeneti eredmények minőségében.</p>
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <div class="viz-header">
+              <span class="viz-title">Élő tokenizáció és következő-token eloszlás</span>
+              <select class="select-inline" id="tokPreset" aria-label="Példamondat választása">
+                <option value="0">Fedési kettőscsillag fénygörbéje</option>
+                <option value="1">TESS perióduskeresés</option>
+                <option value="2">Vöröseltolódás és spektrum</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="small-note" style="margin-bottom: 0.4rem;">Tokenek és 16 bites azonosítók (illusztratív szórészlet-bontás):</div>
+              <div class="token-stream" id="tokenStream"></div>
+            </div>
+
+            <div class="control-row">
+              <label class="control-label" for="tempSlider">
+                <span>Hőmérséklet (Temperature, T)</span>
+                <strong id="tempVal">0,30</strong>
+              </label>
+              <input type="range" id="tempSlider" min="0.05" max="1.4" step="0.05" value="0.30">
+            </div>
+
+            <div>
+              <div class="small-note" style="margin-bottom: 0.45rem;" id="nextTokenPrompt">Következő token valószínűsége:</div>
+              <div class="prob-bars" id="probBars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 4: CHATBOTOK, PROMPT, KONTEXTUS ÉS RAG (Interaktív viz #3)
+         ================================================================ -->
+    <section class="slide" data-title="Chatbotok: prompt, kontextus és RAG">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Chatbotok: prompt, kontextus és RAG</h2>
+          <p class="slide-sub">A válasz minőségét alapvetően meghatározza, hogyan fogalmazzuk meg az utasítást, és milyen hiteles forrásokat teszünk a modell kontextusablakába.</p>
+        </div>
+
+        <div class="split-main">
+          <div class="col-stack">
+            <div class="editorial-block">
+              <h3>Prompt engineering</h3>
+              <p>Jól strukturált bemenet öt alapelemmel: <strong>szerepkör</strong>, <strong>kontextus</strong>, egyértelmű <strong>utasítás</strong>, elvárt <strong>kimeneti formátum</strong> és <strong>célközönség</strong>.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Kontextusablak és context engineering</h3>
+              <p>A modell aktív memóriája egy beszélgetésen belül (ma már akár <strong>1-2 millió token</strong>). A <em>context engineering</em> gondoskodik róla, hogy csak releváns, pontos információ kerüljön bele.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Hallucinációk és RAG</h3>
+              <p>A nyers LLM hihető, de téves hivatkozásokat és adatokat is generálhat. A <strong>RAG (Retrieval Augmented Generation)</strong> külső tudásbázisból (pl. cikkekből, katalógusokból) emeli be a tényeket a generálás előtt.</p>
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <div class="viz-header">
+              <span class="viz-title">Nyers LLM vs. RAG összehasonlítás</span>
+              <div class="segmented" role="tablist" aria-label="RAG összehasonlító mód">
+                <button type="button" role="tab" aria-selected="true" data-rag-mode="raw">Nyers LLM</button>
+                <button type="button" role="tab" aria-selected="false" data-rag-mode="rag">RAG + NASA ADS</button>
+              </div>
+            </div>
+
+            <div class="small-note">Kérdés: „Milyen külső periódusú hármas rendszereket találtak TESS fedési kettősök O-C elemzésével?”</div>
+
+            <div class="rag-response" id="ragOutput"></div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.25rem;">
+              <div class="control-label">
+                <span>Kontextusablak kihasználtsága (összesen 200 000 token)</span>
+                <strong id="ctxTotalVal">2 400 token (1,2%)</strong>
+              </div>
+              <div class="context-bar" aria-label="Kontextusablak megoszlás">
+                <div class="ctx-seg" id="ctxSys" style="background: var(--data-blue); width: 0.6%;"></div>
+                <div class="ctx-seg" id="ctxDocs" style="background: var(--data-green); width: 0%;"></div>
+                <div class="ctx-seg" id="ctxUser" style="background: var(--accent); width: 0.6%;"></div>
+              </div>
+              <div class="ctx-legend">
+                <span><i class="ctx-swatch" style="background: var(--data-blue);"></i>Rendszerprompt</span>
+                <span><i class="ctx-swatch" style="background: var(--data-green);"></i>Lekért cikkek (RAG)</span>
+                <span><i class="ctx-swatch" style="background: var(--accent);"></i>Kérdés és válasz</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 5: FRONTIER MODELLEK ÉS 2026 VÉGI BENCHMARKOK
+         ================================================================ -->
+    <section class="slide" data-title="Frontier modellek és 2026 végi benchmarkok">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Frontier modellek és 2026 végi benchmarkok</h2>
+        </div>
+
+        <div class="viz-panel bench-panel-wide">
+          <div class="viz-header">
+            <div class="segmented" role="tablist" aria-label="Artificial Analysis benchmark választó">
+              <button type="button" role="tab" aria-selected="true" data-bench-mode="intelligence">Intelligence Index</button>
+              <button type="button" role="tab" aria-selected="false" data-bench-mode="hle">HLE-Diamond</button>
+              <button type="button" role="tab" aria-selected="false" data-bench-mode="hallucination">Hallucination rate</button>
+              <button type="button" role="tab" aria-selected="false" data-bench-mode="knowledge">Knowledge</button>
+              <button type="button" role="tab" aria-selected="false" data-bench-mode="physics">Frontier Physics</button>
+              <button type="button" role="tab" aria-selected="false" data-bench-mode="terminal">Terminal Bench Science</button>
+            </div>
+          </div>
+
+          <div class="bench-img-frame">
+            <img id="benchChartImg" src="assets/benchmarks/intelligence-index.png" alt="Artificial Analysis Intelligence Index (2026. december)">
+          </div>
+
+          <p class="small-note" id="benchFootnote">Forrás: artificialanalysis.ai (Intelligence Index v5.0.2, 2026. december 11.)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 7: MI ÁGENSEK ÉS AZ AGENTIC WORKFLOW (Interaktív viz #5)
+         ================================================================ -->
+    <section class="slide" data-title="MI ágensek és az agentic workflow">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>MI ágensek és az agentic workflow</h2>
+          <p class="slide-sub">LLM + utasításkészletek + külső eszközök + jogosultságok: a modell már nem csak válaszol, hanem többlépéses kutatási feladatokat hajt végre és ellenőriz.</p>
+        </div>
+
+        <div class="split-main">
+          <div class="col-stack">
+            <div class="editorial-block">
+              <h3>Skillek (újrahasznosítható receptek)</h3>
+              <p>Részletes, többször felhasználható szakmai útmutatók, amelyek lépésről lépésre rögzítik egy feladat helyes végrehajtását és ellenőrzését.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>MCP (Model Context Protocol)</h3>
+              <p>Egységesített nyílt szabvány, amellyel az ágensek biztonságosan csatlakoznak külső adatbázisokhoz (arXiv, NASA ADS, VizieR, helyi fájlok).</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Harness engineering és többágenses mód</h3>
+              <p>Környezeti keretrendszer (sandbox, tesztelés, naplózás, jogosultságok) a megbízható futtatáshoz, akár egymást ellenőrző specializált alágensekkel.</p>
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <div class="viz-header">
+              <span class="viz-title">Élő ágens-ciklus szimulátor</span>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="subtle-btn" id="agentStepBtn" type="button">Következő lépés</button>
+                <button class="action-link-btn" id="agentPlayBtn" type="button">Futtatás</button>
+              </div>
+            </div>
+
+            <div class="agent-steps" id="agentSteps"></div>
+
+            <div class="agent-console" id="agentConsole">
+              <div class="agent-console-title" id="agentConsoleTitle"></div>
+              <div class="agent-console-body" id="agentConsoleBody"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 7: GOOGLE ANTIGRAVITY ÉS KUTATÓI GEMINI 4 HOZZÁFÉRÉS
+         ================================================================ -->
+    <section class="slide" data-title="Google Antigravity és kutatói Gemini 4 hozzáférés">
+      <div class="slide-inner agy-slide-inner">
+        <div class="slide-head">
+          <h2>Google Antigravity és kutatói Gemini 4 hozzáférés</h2>
+          <p class="slide-sub">Fejlesztési és kutatási környezet, amelyhez egyetemi oktatók, kutatók és hallgatók díjmentes féléves csúcsmodell-hozzáférésre pályázhatnak.</p>
+        </div>
+
+        <div class="app-shot-hero">
+          <div class="app-shot-frame">
+            <img src="assets/antigravity-ui.png" alt="Google Antigravity asztali alkalmazás: projektek, ágens beszélgetés és gondolatmenet, valamint jobb oldali Review panel">
+          </div>
+        </div>
+
+        <div class="agy-program-strip">
+          <div class="agy-program-col">
+            <h3>Kutatói hozzáférési program</h3>
+            <p><strong class="accent-text">6 hónap</strong> díjmentes, legmagasabb <strong>Gemini 4</strong> kvóta, <strong class="blue-text">10 000</strong> fős kutatói keretlétszámmal.</p>
+          </div>
+          <div class="agy-program-col">
+            <h3>Kik pályázhatnak?</h3>
+            <p>Akkreditált egyetemek és nonprofit kutatóintézetek oktatói, kutatói, posztdoktorai, kutatómérnökei, valamint PhD- és MSc-hallgatói.</p>
+          </div>
+          <div class="agy-program-col">
+            <h3>Jelentkezés menete</h3>
+            <p>Intézményi e-mail, intézményi oldal, ORCID / Google Scholar profil és rövid leírás: <a href="https://antigravity.google/use-cases/science/" target="_blank" rel="noopener">antigravity.google/use-cases/science/</a> (heti elbírálás).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 9: CSILLAGÁSZATI ALKALMAZÁSI TERÜLETEK TÉRKÉPE
+         ================================================================ -->
+    <section class="slide" data-title="Csillagászati alkalmazási területek térképe">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Csillagászati alkalmazási területek térképe</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="pillar-item is-clickable" data-jump="8">
+            <h3>Irodalmazás és szintézis</h3>
+            <p>Hosszú szakcikkek és teljes témakörök gyors kivonatolása, forrásalapú kérdezés, arXiv és NASA ADS MCP alapú szakirodalmi ágensek.</p>
+          </div>
+          <div class="pillar-item is-clickable" data-jump="11">
+            <h3>Programfejlesztés és adatelemzés</h3>
+            <p>Meglévő asztrofizikai kódok hibajavítása, GPU-portolása (PDM), automatikus fénygörbe-elemzés és régi feldolgozó szkriptek újraélesztése.</p>
+          </div>
+          <div class="pillar-item is-clickable" data-jump="9">
+            <h3>Kutatási asszisztensek és bírálat</h3>
+            <p>Többágenses rendszerek (Claude Science, Co-Scientist, AstroGenesis, HUN-REN ADP) és strukturált kézirat-előbírálat.</p>
+          </div>
+          <div class="pillar-item is-clickable" data-jump="14">
+            <h3>Oktatás és ismeretterjesztés</h3>
+            <p>Óratervek, feladatsorok és közvetlenül böngészőben futó interaktív csillagászati szimulációk percek alatt, telepítés nélkül.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 9: SZAKIRODALMI KUTATÁS ÉS ADATBÁZISOK
+         ================================================================ -->
+    <section class="slide" data-title="Szakirodalmi kutatás és tudományos adatbázisok">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Szakirodalmi kutatás és tudományos adatbázisok</h2>
+          <p class="slide-sub">A forrásokhoz kötött szakirodalmi eszközök jelentősen csökkentik a hallucinációt, és felgyorsítják a több tucat cikkre kiterjedő áttekintést.</p>
+        </div>
+
+        <div class="grid-4" style="gap: 0.9rem 2rem;">
+          <div class="editorial-block">
+            <h3>Kivonatolás és szintézis</h3>
+            <p>Hosszú cikkek, monográfiák és teljes témagyűjtemények gyors szerkezeti összegzése, módszerek összevetése.</p>
+          </div>
+          <div class="editorial-block">
+            <h3>Forrásalapú válaszadás és keresés</h3>
+            <p>Konkrét fizikai kérdések megválaszolása közvetlen oldalszám-, szakasz- és BibTeX-hivatkozásokkal.</p>
+          </div>
+        </div>
+
+        <div class="viz-panel">
+          <div class="viz-header">
+            <span class="viz-title">Szakirodalmi munkafolyamat eszközönként</span>
+            <div class="segmented" role="tablist" aria-label="Szakirodalmi eszköz választó">
+              <button type="button" role="tab" aria-selected="true" data-lit-mode="notebook">Gemini Notebook / NotebookLM</button>
+              <button type="button" role="tab" aria-selected="false" data-lit-mode="paperqa">PaperQA2 ágens</button>
+              <button type="button" role="tab" aria-selected="false" data-lit-mode="mcp">arXiv + NASA ADS MCP</button>
+            </div>
+          </div>
+
+          <div class="pipeline-flow" id="litPipeline"></div>
+          <p class="small-note" id="litNote"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 10: KUTATÁSI ASSZISZTENS RENDSZEREK (2026)
+         ================================================================ -->
+    <section class="slide" data-title="Kutatási asszisztens rendszerek 2026-ban">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Kutatási asszisztens rendszerek 2026-ban</h2>
+          <p class="slide-sub">Az általános chatbotok mellett megjelentek a kifejezetten tudományos munkafolyamatokra tervezett, többágenses kutatási munkaállomások.</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="pillar-item">
+            <h3>Claude Science</h3>
+            <p>Tudományos munkaállomás (Anthropic): integrált Python és R futtatás, adatbázis-kapcsolatok, lépésről lépésre visszakövethető adatelemzés és kézirat-támogatás.</p>
+          </div>
+          <div class="pillar-item">
+            <h3>Google Gemini Co-Scientist</h3>
+            <p>Többágenses kutatási partner: hipotézisek generálása, belső önkritika, kísérleti és elemzési tervek iteratív finomítása nagy szakirodalmi háttérrel.</p>
+          </div>
+          <div class="pillar-item">
+            <h3>AstroGenesis</h3>
+            <p>Kifejezetten asztrofizikai többágenses platform: többhullámhosszas adatok összekapcsolása, NASA ADS irodalmi érvelés és fizikai (pl. SED) modellillesztés egy felületen.</p>
+          </div>
+          <div class="pillar-item">
+            <h3>HUN-REN ADP</h3>
+            <p>A hazai kutatóhálózat Agentic Discovery Platformja: egységes felület a HUN-REN Science Cloud lokális modelljeihez, külső csúcsmodellekhez és a Local Data Scientist ágenshez.</p>
+          </div>
+        </div>
+
+        <div class="takeaway-line">Közös irány: a kutató feladata eltolódik a kézi adatfeldolgozástól a tudományos kérdésfeltevés és a validáció irányába.</div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 11: ELŐZETES BÍRÁLAT CIKKEKNÉL ÉS PÁLYÁZATOKNÁL
+         ================================================================ -->
+    <section class="slide" data-title="Előzetes bírálat cikkeknél és pályázatoknál">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Előzetes bírálat cikkeknél és pályázatoknál</h2>
+          <p class="slide-sub">Saját kéziratok és pályázati anyagok beadása előtt strukturált ellenőrzéssel számos hiba még időben kiszűrhető.</p>
+        </div>
+
+        <div class="split-main">
+          <div class="grid-4" style="gap: 1rem 1.75rem;">
+            <div class="editorial-block">
+              <h3>Logikai hibák</h3>
+              <p>Érvelési ugrások, ellentmondó állítások és nem alátámasztott következtetések feltárása.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Hiányosságok</h3>
+              <p>Kimaradt módszertani részletek, hibabecslések és tisztázatlan peremfeltételek jelzése.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Hivatkozások</h3>
+              <p>Szövegközi idézetek és irodalomjegyzék konzisztenciájának ellenőrzése (valódiság mindig kézzel vagy ADS-sel!). </p>
+            </div>
+            <div class="editorial-block">
+              <h3>Nyelvezet és stílus</h3>
+              <p>Szakmai angol megfogalmazás tömörítése, koherencia és olvashatóság javítása.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>SWOT elemzés</h3>
+              <p>Pályázatok erősségeinek, gyengeségeinek, kockázatainak és mérföldköveinek elemzése.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Várható bírálói kérdések</h3>
+              <p>Kritikus lektori kérdések előrejelzése, amelyekre még a beküldés előtt válaszolhatunk.</p>
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <div class="viz-header">
+              <span class="viz-title">Bevált előbírálati prompt-sablon</span>
+              <div class="segmented" role="tablist" aria-label="Prompt sablon típusa">
+                <button type="button" role="tab" aria-selected="true" data-rev-mode="paper">Szakcikk</button>
+                <button type="button" role="tab" aria-selected="false" data-rev-mode="grant">Pályázat SWOT</button>
+              </div>
+            </div>
+            <div class="agent-console" style="min-height: 215px;">
+              <div class="agent-console-title" id="revTitle"></div>
+              <div class="agent-console-body" id="revBody"></div>
+            </div>
+            <p class="small-note">Etikai szabály: más szerzők bizalmas, bírálatra kapott kéziratait soha ne adjuk át külső MI-szolgáltatónak.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 15: PROGRAMFEJLESZTÉS KUTATÁSI KÓDBÁZISOKON
+         ================================================================ -->
+    <section class="slide" data-title="Programfejlesztés kutatási kódbázisokon">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Programfejlesztés kutatási kódbázisokon</h2>
+          <p class="slide-sub">Az egyszerű kódrészlet-generálástól mára eljutottunk a teljes repozitóriumot látó, teszteket futtató ágens-alapú fejlesztésig.</p>
+        </div>
+
+        <div class="split-even">
+          <div class="col-stack">
+            <div class="editorial-block">
+              <h3>Mindennapi kódolási feladatok</h3>
+              <ul class="clean-list">
+                <li><strong>Hibakeresés és javítás</strong> <span class="muted">meglévő elemző szkriptek gyors diagnosztikája.</span></li>
+                <li><strong>Optimalizálás és portolás</strong> <span class="muted">lassú Python/FORTRAN ciklusok átírása C++, Numba vagy GPU alapra.</span></li>
+                <li><strong>Funkcióbővítés és új eszközök</strong> <span class="muted">adatfeldolgozó és ábrázoló pipeline-ok felépítése bármely nyelven.</span></li>
+                <li><strong>Dokumentáció és tesztelés</strong> <span class="muted">automatikus kommentelés, egységtesztek és reprodukálható README.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <div class="viz-header">
+              <span class="viz-title">Ágens-alapú kódfejlesztés rétegei</span>
+            </div>
+
+            <div class="col-stack" style="gap: 0.75rem;">
+              <div class="editorial-block">
+                <h3>Végrehajtási környezet (Harness)</h3>
+                <p>Claude Code, Codex, Antigravity, OpenCode: közvetlen fájlkezelés, terminálfutás és hibaalapú iteráció.</p>
+              </div>
+              <div class="editorial-block">
+                <h3>Specifikáció és keretrendszer</h3>
+                <p>Strukturált tervezés és követelménykezelés (pl. OpenSpec), mielőtt az ágens egyetlen sor kódot módosít.</p>
+              </div>
+              <div class="editorial-block">
+                <h3>Képességek, konnektorok és verziókövetés</h3>
+                <p>Egyedi Skillek, API- és MCP-illesztők, valamint GitHub alapú verziókövetés, ágkezelés és kódáttekintés.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 14: GYAKORLATI PÉLDÁK (Interaktív viz #6: PDM + Minimumhatárok + Fitess)
+         ================================================================ -->
+    <section class="slide" data-title="Gyakorlati csillagászati példák">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Gyakorlati csillagászati példák</h2>
+          <p class="slide-sub">Három valós sztelláris asztrofizikai kódfejlesztési feladat a saját munkámból.</p>
+        </div>
+
+        <div class="viz-panel">
+          <div class="viz-header">
+            <span class="viz-title" id="exTitle">PDM perióduskeresés átírása CPU-ról GPU-ra</span>
+            <div class="segmented" role="tablist" aria-label="Gyakorlati példa választása">
+              <button type="button" role="tab" aria-selected="true" data-ex-mode="pdm">PDM (CPU → GPU)</button>
+              <button type="button" role="tab" aria-selected="false" data-ex-mode="eclipse">Fedési minimumhatárok</button>
+              <button type="button" role="tab" aria-selected="false" data-ex-mode="fitess">Fitess újraélesztés</button>
+            </div>
+          </div>
+
+          <!-- Mode 1: PDM CPU vs GPU -->
+          <div id="exPanePdm">
+            <div class="split-wide-viz">
+              <div class="col-stack" style="gap: 0.9rem;">
+                <p>A <strong>Phase Dispersion Minimization (PDM)</strong> perióduskeresés átírása a <strong>PyPDM</strong> csomagról GPU-s <strong>cuvarbase</strong> megoldásra jelentősen csökkentette a futásidőt.</p>
+                <div class="race-row">
+                  <div class="race-meta"><span>PyPDM (CPU)</span><strong class="tabular coral-text">119,03 s (~2 perc)</strong></div>
+                  <div class="race-track"><div class="race-fill" id="pdmCpuBar" style="width: 100%; background: var(--data-coral);"></div></div>
+                </div>
+                <div class="race-row">
+                  <div class="race-meta"><span>cuvarbase (GPU)</span><strong class="tabular blue-text">0,47 s (251× gyorsabb)</strong></div>
+                  <div class="race-track"><div class="race-fill" id="pdmGpuBar" style="width: 1.5%; background: var(--data-blue);"></div></div>
+                </div>
+                <div class="control-row">
+                  <label class="control-label" for="pdmPeriodSlider">
+                    <span>Próbaperiódus (P) fázisbahajtáshoz</span>
+                    <strong id="pdmPeriodVal">1,390 nap</strong>
+                  </label>
+                  <input type="range" id="pdmPeriodSlider" min="1.350" max="1.500" step="0.002" value="1.390">
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                  <span class="small-note" id="pdmThetaVal">PDM Θ statisztika: 0,94</span>
+                  <button class="subtle-btn" id="pdmSnapBtn" type="button">Valódi periódus (1,428 d)</button>
+                </div>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="pdmCanvas" width="660" height="310"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode 2: Eclipse Boundaries -->
+          <div id="exPaneEclipse" hidden>
+            <div class="split-wide-viz">
+              <div class="col-stack" style="gap: 0.9rem;">
+                <p>Több ezer fedési kettős fénygörbéjén a <strong>belépési és kilépési határpontok (t₁, t₂, t₃, t₄)</strong> automatikus felismerése teszi lehetővé a pontos minimumidőpont-meghatározást.</p>
+                <div class="control-row">
+                  <label class="control-label" for="eclNoise">
+                    <span>Fotometriai zajszint (σ, relatív fluxus)</span>
+                    <strong id="eclNoiseVal">0,006</strong>
+                  </label>
+                  <input type="range" id="eclNoise" min="0.002" max="0.020" step="0.001" value="0.006">
+                </div>
+                <div class="control-row">
+                  <label class="control-label" for="eclThresh">
+                    <span>Detektálási küszöb (σ szorzó)</span>
+                    <strong id="eclThreshVal">3,0 σ</strong>
+                  </label>
+                  <input type="range" id="eclThresh" min="1.5" max="5.5" step="0.2" value="3.0">
+                </div>
+                <div class="metrics-row">
+                  <div class="metric-cell">
+                    <span class="m-label">Főminimum (t₁..t₂)</span>
+                    <span class="m-val--sm tabular accent-text" id="eclPrimOut">-0,082 .. +0,082</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="m-label">Mellékminimum (t₃..t₄)</span>
+                    <span class="m-val--sm tabular blue-text" id="eclSecOut">0,432 .. 0,568</span>
+                  </div>
+                </div>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="eclipseBoundCanvas" width="660" height="310"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode 3: Fitess Revival -->
+          <div id="exPaneFitess" hidden>
+            <div class="col-stack" style="gap: 1rem;">
+              <p>A TESS teljes látómezős képeinek (FFI) automatikus fotometriáját korábban a <strong>fitess</strong> szerverre épülő <strong>fitsh</strong> szkriptek végezték. A szerver meghibásodása után LLM-támogatott <em>reverse engineering</em> segítségével sikerült gyorsan új, önálló adatletöltő és előfeldolgozó szkriptet készíteni.</p>
+              <div class="pipeline-flow">
+                <div class="pipeline-stage">
+                  <h3>Meglévő szkriptek elemzése</h3>
+                  <p>Régi fitsh parancsok és bemeneti fájlformátumok visszafejtése LLM segítségével.</p>
+                </div>
+                <div class="pipeline-stage stage-blue">
+                  <h3>TESS FFI letöltés</h3>
+                  <p>Az elromlott szerver kiváltása közvetlen, automatizált archívum-lekérdezéssel.</p>
+                </div>
+                <div class="pipeline-stage stage-blue">
+                  <h3>Előfeldolgozás</h3>
+                  <p>Képkivágás, fejléc-egyeztetés és kalibrációs lépések előkészítése a fitsh számára.</p>
+                </div>
+                <div class="pipeline-stage stage-green">
+                  <h3>Megszakítás nélküli fotometria</h3>
+                  <p>A bevált fitsh fotometriai pipeline változatlan pontossággal fut tovább.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 14: NOVERLEAF (LOKÁLIS VERZIÓ - STATIKUS ILLUSZTRÁCIÓ)
+         ================================================================ -->
+    <section class="slide" data-title="Noverleaf (lokális verzió)">
+      <div class="slide-inner demo-shot-inner">
+        <div class="slide-head">
+          <h2>Noverleaf (lokális verzió)</h2>
+          <p class="slide-sub">Saját fejlesztésű, helyben futó böngészős LaTeX-szerkesztő és PDF-előnézeti környezet, fiók és internetkapcsolat nélkül.</p>
+        </div>
+
+        <div class="demo-shot-stage">
+          <div class="demo-shot-frame">
+            <img src="noverleaf.png" alt="Noverleaf lokális LaTeX-szerkesztő felülete az aktív projektekkel">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 15: OKTATÁS ÉS ISMERETTERJESZTÉS (4 élő szimuláció!)
+         ================================================================ -->
+    <section class="slide" data-title="Oktatás és ismeretterjesztés: élő vizualizációk">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Oktatás és ismeretterjesztés: élő vizualizációk</h2>
+          <p class="slide-sub">Az LLM-ek nemcsak óratervek és feladatsorok készítésében segítenek, hanem percek alatt létrehozhatunk velük interaktív, böngészőben futó csillagászati szimulációkat.</p>
+        </div>
+
+        <div class="viz-panel">
+          <div class="viz-header">
+            <span class="viz-title" id="eduTitle">Fedési kettőscsillag keringése és szintetikus fénygörbéje</span>
+            <div class="segmented" role="tablist" aria-label="Oktatási szimuláció választása">
+              <button type="button" role="tab" aria-selected="true" data-edu-mode="binary">Fedési kettős</button>
+              <button type="button" role="tab" aria-selected="false" data-edu-mode="planck">Csillagszín és Planck</button>
+              <button type="button" role="tab" aria-selected="false" data-edu-mode="airy">Távcső felbontóképesség</button>
+              <button type="button" role="tab" aria-selected="false" data-edu-mode="oc">Fényidő-effektus (O-C)</button>
+            </div>
+          </div>
+
+          <!-- Edu 1: Eclipsing Binary Lab -->
+          <div id="eduPaneBinary">
+            <div class="split-wide-viz">
+              <div class="col-stack" style="gap: 0.78rem;">
+                <div class="control-row">
+                  <label class="control-label" for="binInc">
+                    <span>Pályahajlás (inklináció, i)</span>
+                    <strong id="binIncVal">88°</strong>
+                  </label>
+                  <input type="range" id="binInc" min="65" max="90" step="0.5" value="88">
+                </div>
+                <div class="control-row">
+                  <label class="control-label" for="binRatio">
+                    <span>Sugárarány (R₂ / R₁)</span>
+                    <strong id="binRatioVal">0,60</strong>
+                  </label>
+                  <input type="range" id="binRatio" min="0.25" max="0.95" step="0.05" value="0.60">
+                </div>
+                <div class="control-row">
+                  <label class="control-label" for="binTemp">
+                    <span>Hőmérséklet-arány (T₂ / T₁)</span>
+                    <strong id="binTempVal">0,70</strong>
+                  </label>
+                  <input type="range" id="binTemp" min="0.45" max="1.00" step="0.05" value="0.70">
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;">
+                  <span class="small-note" id="binTypeVal">Teljes fedés, mély főminimum</span>
+                  <button class="subtle-btn" id="binTogglePlay" type="button">Szünet</button>
+                </div>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="binaryCanvas" width="680" height="315"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edu 3: Planck Blackbody & Star Color -->
+          <div id="eduPanePlanck" hidden>
+            <div class="split-wide-viz">
+              <div class="col-stack" style="gap: 0.78rem;">
+                <div class="control-row">
+                  <label class="control-label" for="planckTemp">
+                    <span>Effektív hőmérséklet (T)</span>
+                    <strong id="planckTempVal">5 772 K</strong>
+                  </label>
+                  <input type="range" id="planckTemp" min="2800" max="35000" step="2" value="5772">
+                </div>
+                <div class="control-row">
+                  <label class="control-label" for="planckPreset"><span>Mintacsillagok</span></label>
+                  <select class="select-inline" id="planckPreset">
+                    <option value="3040">Proxima Centauri / M5.5V (3 040 K)</option>
+                    <option value="3600">Betelgeuze / M1-2Ia (3 600 K)</option>
+                    <option value="3910">Aldebaran / K5III (3 910 K)</option>
+                    <option value="5772" selected>Nap / G2V (5 772 K)</option>
+                    <option value="9940">Szíriusz A / A1V (9 940 K)</option>
+                    <option value="12100">Rigel / B8Ia (12 100 K)</option>
+                    <option value="25300">Spica / B1III (25 300 K)</option>
+                    <option value="33000">Alnitak / O9.5I (33 000 K)</option>
+                  </select>
+                </div>
+                <div class="metrics-row">
+                  <div class="metric-cell">
+                    <span class="m-label">Wien-maximum (λₘₐₓ)</span>
+                    <span class="m-val accent-text" id="planckPeakVal">502 nm</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="m-label">Felületi fluxus (σT⁴)</span>
+                    <span class="m-val--sm tabular blue-text" id="planckFluxVal">1,00× F☉</span>
+                  </div>
+                </div>
+                <p class="small-note"><strong id="planckClassVal">G típus (naptípusú, közel fehér)</strong></p>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="planckCanvas" width="680" height="315"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edu 3: Telescope Diffraction Resolution (Rayleigh / Airy) -->
+          <div id="eduPaneAiry" hidden>
+            <div class="split-wide-viz">
+              <div class="col-stack" style="gap: 0.72rem;">
+                <div class="control-row">
+                  <label class="control-label" for="airyDiam">
+                    <span>Távcsőátmérő (D)</span>
+                    <strong id="airyDiamVal">20 cm</strong>
+                  </label>
+                  <input type="range" id="airyDiam" min="5" max="100" step="1" value="20">
+                </div>
+                <div class="control-row">
+                  <label class="control-label" for="airyLam">
+                    <span>Hullámhossz (λ)</span>
+                    <strong id="airyLamVal">550 nm</strong>
+                  </label>
+                  <input type="range" id="airyLam" min="400" max="900" step="10" value="550">
+                </div>
+                <div class="control-row">
+                  <label class="control-label" for="airySep">
+                    <span>Kettőscsillag szögtávolsága (Δθ)</span>
+                    <strong id="airySepVal">0,75"</strong>
+                  </label>
+                  <input type="range" id="airySep" min="0.10" max="2.50" step="0.05" value="0.75">
+                </div>
+                <div class="metrics-row">
+                  <div class="metric-cell">
+                    <span class="m-label">Rayleigh-határ (θᵣ)</span>
+                    <span class="m-val accent-text" id="airyLimitVal">0,69"</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="m-label">Felbontás</span>
+                    <span class="m-val--sm" id="airyStatusVal">Felbontható (1,08× θᵣ)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="airyCanvas" width="680" height="315"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edu 4: Light-Travel-Time Effect (O-C) in Hierarchical Triple -->
+          <div id="eduPaneOc" hidden>
+            <div class="split-wide-viz">
+              <div class="col-stack" style="gap: 0.72rem;">
+                <div class="control-row">
+                  <label class="control-label" for="ocPeriod">
+                    <span>Külső periódus (P₃)</span>
+                    <strong id="ocPeriodVal">3,5 év</strong>
+                  </label>
+                  <input type="range" id="ocPeriod" min="1.5" max="8.0" step="0.1" value="3.5">
+                </div>
+                <div class="control-row">
+                  <label class="control-label" for="ocAmp">
+                    <span>Fél nagytengely (a₁₂ sin i)</span>
+                    <strong id="ocAmpVal">1,2 CSE</strong>
+                  </label>
+                  <input type="range" id="ocAmp" min="0.3" max="2.5" step="0.1" value="1.2">
+                </div>
+                <div class="metrics-row">
+                  <div class="metric-cell">
+                    <span class="m-label">Fényidő-amplitúdó</span>
+                    <span class="m-val accent-text" id="ocAmpMinVal">±10,0 p</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="m-label">Pillanatnyi O-C</span>
+                    <span class="m-val--sm tabular" id="ocNowVal">0,0 perc</span>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;">
+                  <span class="small-note" id="ocReadout">Amikor a kettőscsillag távolabb jár, a fedések később érkeznek.</span>
+                  <button class="subtle-btn" id="ocTogglePlay" type="button">Szünet</button>
+                </div>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="ocCanvas" width="680" height="315"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 18: KÉPGENERÁLÓ MODELLEK OKTATÁSI ÁBRÁK KÉSZÍTÉSÉHEZ
+         ================================================================ -->
+    <section class="slide" data-title="Képgeneráló modellek oktatási ábrákhoz">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Képgeneráló modellek oktatási ábrákhoz</h2>
+          <p class="slide-sub">Egyszerű vázlatokból vagy termékfotókból gyorsan készíthetők fotorealisztikus szemléltető képek, magyarul feliratozott ábrák és robbantott műszaki rajzok.</p>
+        </div>
+
+        <div class="viz-panel">
+          <div class="viz-header">
+            <span class="viz-title" id="imgGenTitle">Optikai sugármenet-vázlatból fotorealisztikus és feliratozott tanábra</span>
+            <div class="segmented" role="tablist" aria-label="Képgenerálási példa választása">
+              <button type="button" role="tab" aria-selected="true" data-imggen-case="rc">Optikai vázlat → Fotó → Feliratok</button>
+              <button type="button" role="tab" aria-selected="false" data-imggen-case="asa">Távcsőfotó → Robbantott ábra</button>
+            </div>
+          </div>
+
+          <!-- Case 1: RC Sketch -> Real -> Named -->
+          <div id="imgGenPaneRc">
+            <div class="imggen-compare">
+              <div class="imggen-col">
+                <div class="imggen-label-row">
+                  <h3>Bemenet: sematikus vázlat</h3>
+                </div>
+                <div class="imggen-frame imggen-frame--light">
+                  <img src="rc_sketch.png" alt="Sematikus Nasmyth-RC távcső sugármenet-vázlat">
+                </div>
+              </div>
+
+              <div class="imggen-arrow" aria-hidden="true">→</div>
+
+              <div class="imggen-col imggen-col--wide">
+                <div class="imggen-label-row">
+                  <h3 id="rcOutHeading">Kimenet: magyarul feliratozott oktatási ábra</h3>
+                  <div class="segmented" role="tablist" aria-label="RC kimenet fázisa">
+                    <button type="button" role="tab" aria-selected="false" data-rc-step="real">1. Fotorealisztikus</button>
+                    <button type="button" role="tab" aria-selected="true" data-rc-step="named">2. Feliratozott</button>
+                  </div>
+                </div>
+                <div class="imggen-frame">
+                  <img id="rcOutImg" src="rc_real_named.jpg" alt="Generált fotorealisztikus Nasmyth-RC távcső magyar feliratokkal">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Case 2: ASA photo -> Exploded diagram -->
+          <div id="imgGenPaneAsa" hidden>
+            <div class="imggen-compare imggen-compare--asa">
+              <div class="imggen-col">
+                <div class="imggen-label-row">
+                  <h3>Bemenet: távcső fotója (ASA)</h3>
+                </div>
+                <div class="imggen-frame imggen-frame--light">
+                  <img src="asa.jpg" alt="Összeszerelt ASA távcső fotója">
+                </div>
+              </div>
+
+              <div class="imggen-arrow" aria-hidden="true">→</div>
+
+              <div class="imggen-col imggen-col--wide">
+                <div class="imggen-label-row">
+                  <h3>Kimenet: robbantott műszaki ábra feliratokkal</h3>
+                </div>
+                <div class="imggen-frame imggen-frame--light">
+                  <img src="asa_exploded.jpg" alt="Generált robbantott műszaki ábra az ASA távcső részegységeivel">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 19: NAP DELELÉSI MAGASSÁGA (INTERAKTÍV HTML)
+         ================================================================ -->
+    <section class="slide slide--embed" data-title="Nap delelési magassága (interaktív)">
+      <div class="slide-inner">
+        <div class="slide-head slide-head--inline">
+          <h2>Nap delelési magassága</h2>
+          <div class="embed-toolbar">
+            <div class="segmented" role="group" aria-label="Nagyítás">
+              <button type="button" data-iframe-scale="napMagassagFrame" data-scale="0.62">62%</button>
+              <button type="button" class="is-active" data-iframe-scale="napMagassagFrame" data-scale="0.72">72%</button>
+              <button type="button" data-iframe-scale="napMagassagFrame" data-scale="0.80">80%</button>
+              <button type="button" data-iframe-scale="napMagassagFrame" data-scale="1">100%</button>
+            </div>
+            <button class="subtle-btn" type="button" data-iframe-reload="napMagassagFrame">Újratöltés</button>
+            <a class="subtle-btn embed-ext-link" href="nap_magass_ga_google_sites_verzi.html" target="_blank" rel="noopener">Új lapon</a>
+          </div>
+        </div>
+
+        <div class="embed-panel">
+          <iframe
+            id="napMagassagFrame"
+            class="embed-frame"
+            style="--embed-scale: 0.72;"
+            data-src="nap_magass_ga_google_sites_verzi.html"
+            title="Nap delelési magassága interaktív vizualizáció"
+            allow="fullscreen"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 18: CSILLAGOK KULMINÁCIÓJA ÉS ÉGI KOORDINÁTA-RENDSZEREK
+         ================================================================ -->
+    <section class="slide slide--embed" data-title="Csillagok kulminációja és égi koordináta-rendszerek">
+      <div class="slide-inner">
+        <div class="slide-head slide-head--inline">
+          <h2>Csillagok kulminációja és égi koordináta-rendszerek</h2>
+          <div class="embed-toolbar">
+            <div class="segmented" role="group" aria-label="Nagyítás">
+              <button type="button" class="is-active" data-iframe-scale="kulminacioFrame" data-scale="0.68">68%</button>
+              <button type="button" data-iframe-scale="kulminacioFrame" data-scale="0.80">80%</button>
+              <button type="button" data-iframe-scale="kulminacioFrame" data-scale="1">100%</button>
+            </div>
+            <button class="subtle-btn" type="button" data-iframe-reload="kulminacioFrame">Újratöltés</button>
+            <a class="subtle-btn embed-ext-link" href="csillagok_kulmin_ci_ja_s_gi_koordin_ta_rendszerek.html" target="_blank" rel="noopener">Új lapon</a>
+          </div>
+        </div>
+
+        <div class="embed-panel">
+          <iframe
+            id="kulminacioFrame"
+            class="embed-frame embed-frame--dark"
+            style="--embed-scale: 0.68;"
+            data-src="csillagok_kulmin_ci_ja_s_gi_koordin_ta_rendszerek.html"
+            title="Csillagok kulminációja és égi koordináta-rendszerek interaktív vizualizáció"
+            allow="fullscreen"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 19: BRC80 SZIMULÁTOR (STATIKUS ILLUSZTRÁCIÓ)
+         ================================================================ -->
+    <section class="slide" data-title="BRC80 szimulátor">
+      <div class="slide-inner demo-shot-inner">
+        <div class="slide-head">
+          <h2>BRC80 szimulátor</h2>
+          <p class="slide-sub">Interaktív oktatási szimulátor a bajai BRC80 távcső távvezérlésének gyakorlásához: kupolakamera, műszerállapot és valósághű ccdsh terminál.</p>
+        </div>
+
+        <div class="demo-shot-stage">
+          <div class="demo-shot-frame">
+            <img src="brc80sim.png" alt="BRC80 távcső szimulátor felülete kupolakamerával, műszerállapottal és ccdsh terminállal">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 18: JÓ GYAKORLATOK ÉS KERÜLENDŐ BUKTATÓK
+         ================================================================ -->
+    <section class="slide" data-title="Jó gyakorlatok és kerülendő buktatók">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Jó gyakorlatok és kerülendő buktatók</h2>
+          <p class="slide-sub">A tudományos hitelesség megőrzéséhez az MI-eszközöket ugyanazzal a módszertani körültekintéssel kell kezelni, mint bármely műszert vagy numerikus kódot.</p>
+        </div>
+
+        <div class="split-even">
+          <div class="practice-col">
+            <h3 class="green-text">Jó gyakorlatok</h3>
+            <ul class="clean-list">
+              <li><strong>Tudatos prompt- és kontextustervezés</strong> <span class="muted">pontos fizikai peremfeltételekkel és forrásokkal.</span></li>
+              <li><strong>Független ellenőrzés és tesztelés</strong> <span class="muted">minden levezetés, hivatkozás és kód numerikus validálása.</span></li>
+              <li><strong>Munkafolyamat dokumentálása</strong> <span class="muted">modellverzió, szkriptek és futtatási környezet rögzítése.</span></li>
+              <li><strong>Publikációs transzparencia</strong> <span class="muted">az MI szerepének nyílt jelzése a folyóiratok irányelvei szerint.</span></li>
+            </ul>
+          </div>
+
+          <div class="practice-col is-avoid">
+            <h3 class="coral-text">Kerülendő gyakorlatok</h3>
+            <ul class="clean-list">
+              <li><strong>Kritikus gondolkodás hiánya</strong> <span class="muted">ha a modell hangnemét szakmai bizonyítéknak vesszük.</span></li>
+              <li><strong>Átgondolatlan, kontextus nélküli promptolás</strong> <span class="muted">amely növeli a hallucináció esélyét.</span></li>
+              <li><strong>Vak bizalom a kimenetekben</strong> <span class="muted">ellenőrizetlen egyenletek, hivatkozások vagy kódok átvétele.</span></li>
+              <li><strong>Szenzitív adatok megosztása</strong> <span class="muted">publikálatlan mérési adatok vagy bírálati kéziratok feltöltése külső felhőbe.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="takeaway-line">Az MI nagy mértékben felgyorsítja a rutinfeladatokat és az ötletelést, de a fizikai értelmezés és a tudományos felelősség még a kutatóé marad.</div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 23: MI MODELLEK BEILLESZTÉSE AZ OKTATÁSBA
+         ================================================================ -->
+    <section class="slide" data-title="MI modellek beillesztése az oktatásba">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>MI modellek beillesztése az oktatásba</h2>
+        </div>
+
+        <div class="takeaway-line">Nehéz megtalálni az egyensúlyt: az MI használatát ösztönözni kell, mert a szakmai gyakorlatban hamarosan megkerülhetetlen lesz, de úgy, hogy a hallgatók közben elsajátítsák a megfelelő szakmai ismereteket és gondolkodásmódot.</div>
+
+        <div class="split-even">
+          <div class="col-stack">
+            <div class="editorial-block">
+              <h3>Tananyagfejlesztés és vizuális szemléltetés</h3>
+              <p>Az MI bevonása a tananyagok korszerűsítésébe, valamint interaktív vizualizációk és szimulációk készítése minden olyan témához, ahol segíti a megértést.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Rávezető használat a kiváltás helyett</h3>
+              <p>A hallgatók meggyőzése arról, hogy saját érdekükben legfeljebb rávezetésre használják a modelleket, ne a teljes feladat megoldatására, akár ezt támogató, <strong>korlátokkal rendelkező saját keretrendszer</strong> kidolgozásával.</p>
+            </div>
+            <div class="editorial-block">
+              <h3>Effektív MI-használat oktatása</h3>
+              <p>Például szabadon választható kurzus, gyakorlati workshopok és online, videós tananyagok összeállítása a tudatos és hatékony MI-alkalmazáshoz.</p>
+            </div>
+          </div>
+
+          <div class="col-stack">
+            <div class="editorial-block">
+              <h3>„Fordított tanulás” (hibakeresés és kritikai elemzés)</h3>
+              <ul class="clean-list">
+                <li><strong>Hibás generálás javítása:</strong> <span class="muted">a hallgató MI által készített hibás levezetést, megoldást vagy kódot kap, amelyet fel kell ismernie és ki kell javítania.</span></li>
+                <li><strong>Helyes megoldás továbbgondolása:</strong> <span class="muted">egy MI-vel helyesen elvégzett összetett feladat elemzése kiegészítő vizsgálatok, folytatási lehetőségek és új ötletek felvetése céljából.</span></li>
+              </ul>
+            </div>
+            <div class="editorial-block">
+              <h3>Előadásos „védés” a beadandók mellé</h3>
+              <p>A beadott feladatok és projektek kiegészítése rövid szóbeli védéssel, amely megbízhatóan mutatja a valódi szakmai megértést.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 24: KÖSZÖNÖM A FIGYELMET + AJÁNLOTT VIDEÓK ÉS CSATORNÁK
+         ================================================================ -->
+    <section class="slide" data-title="Köszönöm a figyelmet!">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <h2>Köszönöm a figyelmet!</h2>
+        </div>
+
+        <div class="viz-panel">
+          <div class="viz-header">
+            <span class="viz-title">Ajánlott videók és YouTube-csatornák</span>
+          </div>
+
+          <div class="video-rec-list">
+            <a class="video-rec-item" href="https://www.youtube.com/watch?v=pCcgIicnX2k" target="_blank" rel="noopener">
+              <div class="video-rec-meta">
+                <h3>Csabai István: Műtudós: helyettesítheti-e az AI a tudósokat?</h3>
+                <p>ELTE Atomcsill előadás (2026. november): az MI szerepe a tudományos felfedezésben és kutatásban.</p>
+                <span class="small-note video-rec-url">youtube.com/watch?v=pCcgIicnX2k</span>
+              </div>
+            </a>
+
+            <a class="video-rec-item" href="https://www.youtube.com/@IBMTechnology/videos" target="_blank" rel="noopener">
+              <div class="video-rec-meta">
+                <h3>IBM Technology (YouTube-csatorna)</h3>
+                <p>Rövid, közérthető angol nyelvű magyarázó videók nagy nyelvi modellekről, RAG-ról, ágensekről és MCP-ről.</p>
+                <span class="small-note video-rec-url">youtube.com/@IBMTechnology/videos</span>
+              </div>
+            </a>
+
+            <a class="video-rec-item" href="https://www.youtube.com/@bmetmit/videos" target="_blank" rel="noopener">
+              <div class="video-rec-meta">
+                <h3>BME TMIT (YouTube-csatorna)</h3>
+                <p>Magyar nyelvű egyetemi MI-szemináriumok, szakmai workshopok és előadások felvételei.</p>
+                <span class="small-note video-rec-url">youtube.com/@bmetmit/videos</span>
+              </div>
+            </a>
+
+            <a class="video-rec-item" href="https://tml.stanford.edu/homebody/" target="_blank" rel="noopener">
+              <div class="video-rec-meta">
+                <h3>Stanford TML: HomeBody</h3>
+                <p>Látás-nyelvi modellekkel és moduláris skillekkel vezérelt, térbeli memóriával működő autonóm humanoid robot.</p>
+                <span class="small-note video-rec-url">tml.stanford.edu/homebody/</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="Diák áttekintése">
+    <div class="overview-top">
+      <h2>Diák áttekintése (22 dia)</h2>
+      <button class="subtle-btn" id="overviewClose" type="button">Bezárás (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- Discreet Bottom Presenter Bar -->
+  <footer class="bottombar">
+    <div class="progress-line" id="progressLine"></div>
+    <div class="presenter-meta">
+      <span id="slideCounter">1 / 22</span>
+      <button class="timer-btn" id="timerBtn" type="button" title="30 perces előadás-időzítő indítása vagy szüneteltetése (T)">30:00</button>
+    </div>
+    <div class="slide-controls">
+      <button class="nav-arrow" id="btnPrev" type="button" aria-label="Előző dia">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+      <button class="nav-arrow" id="btnNext" type="button" aria-label="Következő dia">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"></path>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <script defer src="visualizations.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
